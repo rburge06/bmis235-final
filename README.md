@@ -1,4 +1,4 @@
-# The Offer Playbook
+# Internship Interview Guide
 
 A practical guide to internship interviews for college students. It covers recruiter screens, team interviews, final rounds, and turning campus experiences into specific, evidence-based answers.
 
@@ -6,6 +6,7 @@ A practical guide to internship interviews for college students. It covers recru
 - Build and review a STAR answer using real experiences.
 - Filter a question bank and rehearse likely follow-ups.
 - Prepare for the final round and record lessons after an interview.
+- Ask questions that help you decide whether an internship fits your needs and goals.
 
 ## Run locally
 

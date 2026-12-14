@@ -57,6 +57,11 @@ figcaption small { display: block; color: #d2dae4; line-height: 1.35; }
 h2 { margin-block: 10px 11px; font-size: clamp(2.2rem, 4.4vw, 3.75rem); letter-spacing: -.065em; line-height: 1.04; }
 h3 { font-size: 1.4rem; letter-spacing: -.035em; line-height: 1.2; }
 .section-intro { color: var(--muted); margin-bottom: 27px; }
+.encouragement { padding-block: clamp(32px, 4.4vw, 58px); background: #202e3f; border-top: 1px solid #374456; }
+.encouragement-grid, .fit-grid { display: grid; grid-template-columns: .9fr 1.1fr; align-items: start; gap: clamp(20px, 5vw, 72px); }
+.encouragement h2 { margin: 0; color: var(--lime); max-width: 13ch; font-size: clamp(2rem, 3.7vw, 3.15rem); }
+.encouragement p { color: #dce2eb; }
+.encouragement p + p, .fit p + p { margin-top: 12px; }
 .example, .practice { color-scheme: light; color: var(--ink); background: var(--paper); }
 .example .eyebrow, .practice .eyebrow { color: #4c6316; }
 .example .section-intro, .practice .section-intro { color: #4b5766; }
@@ -104,6 +109,14 @@ form .button { margin-top: 16px; }
 .final { background: radial-gradient(ellipse at 2% 90%, #273d40, transparent 65%), var(--navy); }
 .final-grid { gap: 30px; }
 .final-list { display: grid; gap: 10px; }
+.fit { background: #edf4dd; color: var(--ink); }
+.fit-grid { grid-template-columns: 1.1fr .9fr; }
+.fit h2 { margin-top: 0; }
+.fit p { color: #3e4b44; }
+.fit-questions { background: #f9fbf4; border: 1px solid #c4d6a1; border-radius: 14px; padding: clamp(18px, 2.5vw, 30px); }
+.fit-questions ul { margin: 12px 0 0; padding-inline-start: 1.2rem; }
+.fit-questions li + li { margin-top: 9px; }
+.fit-questions li::marker { color: #4c6316; }
 footer { border-top: 1px solid #354457; background: var(--deep); }
 @media (max-width: 850px) {
   .wrap { width: calc(100% - 48px); }
@@ -115,7 +128,7 @@ footer { border-top: 1px solid #354457; background: var(--deep); }
 }
 @media (max-width: 650px) {
   .wrap { width: calc(100% - 36px); }
-  .hero-grid, .comparison, .rounds, .practice-grid, .question-list, .final-grid { grid-template-columns: 1fr; }
+  .hero-grid, .comparison, .rounds, .practice-grid, .question-list, .final-grid, .encouragement-grid, .fit-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-grid { padding-block: 41px; }
   .hero-visual img { min-height: 240px; max-height: 380px; }
   h1 { font-size: clamp(2.7rem, 10vw, 4rem); }
@@ -124,7 +137,11 @@ footer { border-top: 1px solid #354457; background: var(--deep); }
   nav a, .top-button { font-size: .85rem; }
   .top-button { padding-inline: 10px; }
   .brand { font-size: 1rem; }
-  .footer-inner { gap: 10px; }
+  .footer-inner { flex-wrap: wrap; gap: 10px; padding-block: 12px; }
+}
+@media (max-width: 390px) {
+  .navigation .brand { flex: 1 1 155px; }
+  .brand img { flex-shrink: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
