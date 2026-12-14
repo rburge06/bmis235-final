@@ -5,6 +5,7 @@ A practical guide to internship interviews for college students. It covers recru
 - Compare two versions of the same sample answer.
 - Build and review a STAR answer using real experiences.
 - Filter a question bank and rehearse likely follow-ups.
+- Compare a résumé and internship posting in the Resume Workshop, then bring a relevant example into the STAR builder.
 - Prepare for the final round and record lessons after an interview.
 - Ask questions that help you decide whether an internship fits your needs and goals.
 
@@ -19,3 +20,5 @@ python3 -m http.server 3000
 Open http://localhost:3000. Using a local HTTP server gives the site a stable origin for draft storage and supports clipboard access in browsers that permit it.
 
 Drafts and checklist progress are saved on the current device per practice question. The site has no backend and sends no draft data. Answer examples are illustrative. The hero image was generated for this site.
+
+The Resume Workshop accepts pasted text, text-based PDF, DOCX, and plain text files. The comparison uses shared keywords and related skill phrases. It runs in the browser and keeps workshop documents and results in the current page only. PDF.js 6.5.438 and Mammoth 1.13.1 are loaded on demand from the bundled browser distributions in `assets/vendor`, with their license files alongside them.
