@@ -1,9 +1,14 @@
+import { prepareWorkshop, suggestInterviewPractice } from "./workshop-analysis.js";
+
 const form = document.querySelector("#workshop-form");
 const resume = document.querySelector("#resume-text");
 const role = document.querySelector("#role-text");
 const compareButton = document.querySelector("#compare-resume");
 const results = document.querySelector("#workshop-results");
 const matches = document.querySelector("#workshop-matches");
+const questionsList = document.querySelector("#workshop-questions");
+const analysisStatus = document.querySelector("#workshop-analysis-status");
+const referenceQuestion = document.querySelector("#star-reference-question");
 const resultsNote = document.querySelector("#workshop-results-note");
 const reference = document.querySelector("#star-reference");
 const referenceEvidence = document.querySelector("#star-reference-evidence");
@@ -24,185 +29,148 @@ Responsibilities
 • Communicate findings and recommendations to the operations team.
 • Coordinate shift schedules with campus partners.`;
 
-const concepts = [
-  {
-    label: "Spreadsheets",
-    pattern: /\b(?:microsoft excel|excel|google sheets|spreadsheets?|pivot tables?)\b/gi,
-    tip: "Explain what you tracked, how you organized or checked the data, and what someone could do with the spreadsheet."
-  },
-  {
-    label: "Reporting",
-    pattern: /\b(?:reports?|reporting|dashboards?|visuali[sz](?:ation|ations|e|ed))\b/gi,
-    tip: "Describe who needed the information, what you chose to show, and how it informed a decision."
-  },
-  {
-    label: "Data analysis",
-    pattern: /\b(?:data analy(?:sis|tics)|analy[sz](?:e|ed|ing) data|analy[sz](?:e|ed|ing) [\w-]+ data|interpreted data|statistical analysis)\b/gi,
-    tip: "Name the question you were trying to answer, your method, and the finding you could verify."
-  },
-  {
-    label: "Communication",
-    pattern: /\b(?:present(?:ed|ations?|ing)?|communicat(?:e|ed|ing|ion)|shared findings|briefed)\b/gi,
-    tip: "Name your audience, how you adapted the message for them, and what they did or understood afterward."
-  },
-  {
-    label: "Scheduling",
-    pattern: /\b(?:schedules?|scheduled|scheduling|shift coverage|staffing|volunteer roster)\b/gi,
-    tip: "Explain the constraints you had to balance, how you made trade-offs, and what changed once the plan was in place."
-  },
-  {
-    label: "Customer support",
-    pattern: /\b(?:customer service|customer support|client support|help desk|resolved (?:customer |client )?(?:issues|inquiries)|answered (?:customer |client )?(?:inquiries|questions))\b/gi,
-    tip: "Pick one real request. Explain how you understood the issue, what you did, and how you knew it was resolved."
-  },
-  {
-    label: "Teamwork",
-    pattern: /\b(?:teamwork|collaborat(?:e|ed|ing|ion|ive)|cross[- ]functional|worked (?:with|alongside))\b/gi,
-    tip: "Explain who did what, what you contributed, and how you handled a decision or handoff together."
-  },
-  {
-    label: "Project coordination",
-    pattern: /\b(?:project management|managed (?:a |the )?project|project coordination|deliverables?|milestones?)\b/gi,
-    tip: "Describe the goal, a deadline or constraint, and how you kept your part of the project on track."
-  },
-  {
-    label: "Quality checks",
-    pattern: /\b(?:quality assurance|quality control|tested|testing|validat(?:ed|ion|ing)|troubleshoot(?:ing)?|debugg(?:ed|ing))\b/gi,
-    tip: "Walk through what could go wrong, how you checked it, and what you fixed or learned."
-  }
-];
+let worker;
+let activeAnalysis;
+let requestId = 0;
 
-const commonWords = new Set(`a about across after all also an and are as at be by can could for from had has have how i in into is it its may more most of on or our s so than that the their them then these they this those to up use used using was we were what when where which who will with within would you your able ability assist basic college company complete completed created current degree developed demonstrate demonstrated duties education employers ensure equal equivalent excellent experience experienced good help helped include including individual intern internship interns knowledge learn learning level looking maintain maintained manage managed minimum new opportunity organization part position preferred related required requirements responsibilities relevant role seeking skills strong student students support supported team teams understanding university work worked working years year build built provide provided perform performed`.split(/\s+/));
-const wordPattern = /[a-z][a-z0-9]*(?:[+#]+|(?:[.-][a-z0-9]+)*)/gi;
-
-function splitLines(text) {
-  return text.replace(/(?:^|[ \t])[•●▪◦]\s*/gm, "\n")
-    .split(/\r\n?|\n/)
-    .map(line => line.replace(/^\s*(?:[-*]\s+|\d+[.)]\s+)/, "").replace(/\s+/g, " ").trim())
-    .filter(line => line.length >= 8 && line.length <= 850 && !/@|https?:\/\//i.test(line))
-    .slice(0, 400);
+function updateCompareButton() {
+  compareButton.disabled = pendingFiles.size > 0 || Boolean(activeAnalysis);
 }
 
-function termsOf(line) {
-  const spans = concepts.flatMap((concept, index) => Array.from(
-    line.matchAll(concept.pattern),
-    match => ({ key: "concept-" + index, label: concept.label, start: match.index, end: match.index + match[0].length, concept })
-  ));
-  for (const match of line.matchAll(wordPattern)) {
-    const word = match[0].toLowerCase();
-    const start = match.index;
-    const end = start + word.length;
-    if (word.length < 3 || commonWords.has(word) || spans.some(span => start < span.end && end > span.start)) continue;
-    const key = word.replace(/ies$/, "y").replace(/(?<!s)s$/, "");
-    spans.push({ key, label: match[0], start, end });
+function stopAnalysis() {
+  if (activeAnalysis) {
+    activeAnalysis.cancel();
+    worker?.terminate();
+    worker = undefined;
   }
-  return spans.sort((first, second) => first.start - second.start);
 }
 
-function findMatches(resumeText, roleText) {
-  const roleLines = splitLines(roleText).map(line => {
-    const terms = termsOf(line);
-    return { line, terms, keys: new Set(terms.map(term => term.key)) };
-  }).filter(entry => entry.keys.size && entry.line.split(" ").length >= 2);
-  const frequencies = new Map();
-  for (const entry of roleLines) {
-    for (const key of entry.keys) frequencies.set(key, (frequencies.get(key) ?? 0) + 1);
-  }
+function embedSentences(sentences) {
+  worker ??= new Worker(new URL("./workshop-model.worker.js", import.meta.url), { type: "module" });
+  const currentWorker = worker;
+  const id = ++requestId;
 
-  const candidates = [];
-  for (const evidence of new Set(splitLines(resumeText))) {
-    const evidenceTerms = termsOf(evidence);
-    if (!evidenceTerms.length) continue;
-    let best;
-    for (const requirement of roleLines) {
-      const shared = new Map(evidenceTerms.filter(term => requirement.keys.has(term.key)).map(term => [term.key, term]));
-      if (!shared.size) continue;
-      // Single generic overlaps are weak evidence, but a lone skill or tool can matter.
-      const first = shared.values().next().value;
-      if (shared.size === 1 && !first.concept && /^(campus|leadership|detail|process|tools?|business|technology|information|project|partner|environment|problem|people|service)$/i.test(first.key)) continue;
-      const score = [...shared.values()].reduce((total, term) => total +
-        (term.concept ? 3 : 1 + Math.min(term.label.length / 10, 1)) / Math.sqrt(frequencies.get(term.key)), 0);
-      if (!best || score > best.score) best = { evidence, evidenceTerms, requirement, shared, score };
+  return new Promise((resolve, reject) => {
+    function complete(callback, value) {
+      clearTimeout(timeout);
+      currentWorker.removeEventListener("message", receive);
+      currentWorker.removeEventListener("error", fail);
+      callback(value);
     }
-    if (best) candidates.push(best);
-  }
-  candidates.sort((first, second) => second.score - first.score);
-  // Give each distinct requirement a turn before using a second example for the same one.
-  const seen = new Set();
-  const firstMatches = [];
-  const additional = [];
-  for (const match of candidates) {
-    (seen.has(match.requirement.line) ? additional : firstMatches).push(match);
-    seen.add(match.requirement.line);
-  }
-  return [...firstMatches, ...additional].slice(0, 5);
-}
 
-function addMarkedText(parent, text, terms, shared) {
-  let cursor = 0;
-  for (const { key, start, end } of terms) {
-    if (!shared.has(key) || start < cursor) continue;
-    const mark = document.createElement("mark");
-    mark.textContent = text.slice(start, end);
-    parent.append(text.slice(cursor, start), mark);
-    cursor = end;
-  }
-  parent.append(text.slice(cursor));
+    function fail() {
+      currentWorker.terminate();
+      if (worker === currentWorker) worker = undefined;
+      complete(reject, new Error("Sentence comparison unavailable"));
+    }
+
+    function receive({ data }) {
+      if (data.id !== id) return;
+      if (data.error) fail();
+      else complete(resolve, data.vectors);
+    }
+
+    const timeout = setTimeout(fail, 90000);
+    activeAnalysis.cancel = () => complete(resolve, undefined);
+    currentWorker.addEventListener("message", receive);
+    currentWorker.addEventListener("error", fail);
+    currentWorker.postMessage({ id, sentences });
+  });
 }
 
 function clearReference() {
   reference.hidden = true;
+  referenceQuestion.textContent = "";
   referenceEvidence.textContent = "";
   referenceTip.textContent = "";
 }
 
 function clearResults() {
+  stopAnalysis();
+  activeAnalysis = undefined;
+  updateCompareButton();
+  analysisStatus.textContent = "";
   results.hidden = true;
   matches.replaceChildren();
+  questionsList.replaceChildren();
   resultsNote.textContent = "";
   clearReference();
 }
 
-function renderResults(found) {
-  results.hidden = false;
-  matches.replaceChildren();
-  resultsNote.textContent = found.length
-    ? "These are starting points based on shared terms and related skills. Focus on the examples you can explain with real details."
-    : "No clear overlap surfaced. Try pasting the role’s responsibilities and your most relevant résumé bullets. You can still use a class, campus job, or volunteer project that demonstrates the same skill in different words.";
-  for (const match of found) {
-    const card = document.createElement("article");
-    card.className = "workshop-match";
-    const evidence = document.createElement("p");
-    const requirement = document.createElement("p");
-    const how = document.createElement("p");
-    const evidenceLabel = document.createElement("strong");
-    const requirementLabel = document.createElement("strong");
-    const howLabel = document.createElement("strong");
-    evidenceLabel.textContent = "From your résumé ";
-    requirementLabel.textContent = "From the posting ";
-    howLabel.textContent = "How to use it ";
-    evidence.append(evidenceLabel);
-    requirement.append(requirementLabel);
-    addMarkedText(evidence, match.evidence, match.evidenceTerms, match.shared);
-    addMarkedText(requirement, match.requirement.line, match.requirement.terms, match.shared);
-    const relatedConcept = [...match.shared.values()].find(term => term.concept)?.concept;
-    const terms = [...match.shared.values()].slice(0, 3).map(term => term.label).join(", ");
-    const tip = relatedConcept?.tip ??
-      `Use this example when they ask about ${terms}. Explain your part, a decision you made, and the result you can describe with confidence.`;
-    how.append(howLabel, tip);
-    const link = document.createElement("a");
-    link.className = "text-link";
-    link.href = "#practice";
-    link.textContent = "Practice this example in STAR";
-    link.addEventListener("click", () => {
-      referenceEvidence.textContent = match.evidence;
-      referenceTip.textContent = tip;
-      reference.hidden = false;
-      requestAnimationFrame(() => document.querySelector("#star-reference-title").focus({ preventScroll: true }));
-    });
-    card.append(evidence, requirement, how, link);
-    matches.append(card);
+function labeledLine(label, value, highlight = false) {
+  const paragraph = document.createElement("p");
+  const title = document.createElement("strong");
+  title.textContent = label + " ";
+  paragraph.append(title);
+  if (highlight) {
+    const mark = document.createElement("mark");
+    mark.textContent = value;
+    paragraph.append(mark);
+  } else {
+    paragraph.append(value);
   }
+  return paragraph;
+}
+
+function practiceLink(question, match) {
+  const link = document.createElement("a");
+  link.className = "text-link";
+  link.href = "#practice";
+  link.textContent = "Practice this question in STAR";
+  link.addEventListener("click", () => {
+    referenceQuestion.textContent = question;
+    referenceEvidence.textContent = match.evidence;
+    referenceTip.textContent = match.tip;
+    reference.hidden = false;
+    requestAnimationFrame(() => document.querySelector("#star-reference-title").focus({ preventScroll: true }));
+  });
+  return link;
+}
+
+function renderResults(items, comparisonFailed) {
+  const suggestions = new Set();
+  matches.replaceChildren();
+  questionsList.replaceChildren();
+  for (const item of items) {
+    const { question, requirement, match } = item;
+    if (match && !suggestions.has(match.evidence)) {
+      suggestions.add(match.evidence);
+      const card = document.createElement("article");
+      card.className = "workshop-match";
+      card.append(
+        labeledLine("From your résumé", match.evidence, true),
+        labeledLine("What the role asks for", requirement.line),
+        labeledLine("What to explain", match.tip)
+      );
+      matches.append(card);
+    }
+
+    const card = document.createElement("article");
+    card.className = "workshop-match workshop-question";
+    const title = document.createElement("h4");
+    title.textContent = question;
+    card.append(title, labeledLine("Why it may come up", requirement.line));
+    if (match) {
+      card.append(labeledLine("Example you could use", match.evidence, true), practiceLink(question, match));
+    } else {
+      const note = document.createElement("p");
+      note.textContent = comparisonFailed
+        ? "The comparison couldn’t load. Try again to see résumé examples."
+        : "No clear example surfaced in your résumé. Think of a class, project, or campus job where you did similar work.";
+      card.append(note);
+    }
+    questionsList.append(card);
+  }
+  resultsNote.textContent = comparisonFailed
+    ? "The sentence comparison couldn’t load. You can use the questions below or try the comparison again."
+    : suggestions.size
+      ? "Use these examples as starting points. Check that each one reflects work you actually did."
+      : "No clear examples surfaced. Try adding résumé bullets that explain what you did and what changed.";
+  if (!items.length) {
+    resultsNote.textContent = "Add the posting’s responsibilities or qualifications to get interview questions and example suggestions.";
+  }
+  document.querySelector("#workshop-question-section").hidden = !items.length;
+  results.hidden = false;
   document.querySelector("#workshop-results-title").focus();
 }
 
@@ -274,7 +242,7 @@ function connectFile(inputId, textarea) {
   function cancelRead() {
     revision++;
     pendingFiles.delete(input);
-    compareButton.disabled = pendingFiles.size > 0;
+    updateCompareButton();
     input.value = "";
     status.textContent = "";
   }
@@ -284,7 +252,7 @@ function connectFile(inputId, textarea) {
     if (!file) return;
     const current = ++revision;
     pendingFiles.add(input);
-    compareButton.disabled = true;
+    updateCompareButton();
     status.textContent = "Reading the file…";
     try {
       const text = await readFile(file);
@@ -301,7 +269,7 @@ function connectFile(inputId, textarea) {
     } finally {
       if (current === revision) {
         pendingFiles.delete(input);
-        compareButton.disabled = pendingFiles.size > 0;
+        updateCompareButton();
         input.value = "";
       }
     }
@@ -318,9 +286,9 @@ function connectFile(inputId, textarea) {
 
 const clearFiles = [connectFile("resume-file", resume), connectFile("role-file", role)];
 
-form.addEventListener("submit", event => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
-  if (pendingFiles.size) return;
+  if (pendingFiles.size || activeAnalysis) return;
   for (const field of [resume, role]) {
     if (!field.value.trim()) {
       field.setCustomValidity("Add some text to compare.");
@@ -328,7 +296,31 @@ form.addEventListener("submit", event => {
       return;
     }
   }
-  renderResults(findMatches(resume.value, role.value));
+  clearResults();
+  const data = prepareWorkshop(resume.value, role.value);
+  if (!data.requirements.length || !data.experiences.length) {
+    renderResults(suggestInterviewPractice(data), false);
+    return;
+  }
+
+  const request = {};
+  activeAnalysis = request;
+  updateCompareButton();
+  analysisStatus.textContent = "Comparing sentences. The first comparison downloads the language model and may take a moment.";
+  let vectors;
+  try {
+    vectors = await embedSentences([
+      ...data.requirements.map(requirement => requirement.task),
+      ...data.experiences
+    ]);
+  } catch {
+    // Questions are still useful when the local model is unavailable.
+  }
+  if (activeAnalysis !== request) return;
+  activeAnalysis = undefined;
+  updateCompareButton();
+  analysisStatus.textContent = "";
+  renderResults(suggestInterviewPractice(data, vectors), !vectors);
 });
 
 form.addEventListener("reset", () => {

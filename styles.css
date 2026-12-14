@@ -98,6 +98,9 @@ mark { background: #d9ed9e; color: inherit; box-decoration-break: clone; }
 .workshop-match { margin-top: 12px; padding: clamp(16px, 2.5vw, 24px); border: 1px solid #c4d6a1; border-radius: 12px; background: #f9fbf4; overflow-wrap: anywhere; }
 .workshop-match p + p { margin-top: 7px; }
 .workshop-match .text-link { display: inline-block; margin-top: 10px; color: #405415; }
+#workshop-question-section { margin-top: 28px; }
+.workshop-question h4 { margin: 0 0 8px; font: 700 1.125rem/1.3 var(--heading); }
+#star-reference-question { font-weight: 700; }
 .star-reference { border-left: 3px solid #788d39; background: #edf4dd; padding: 12px 14px; overflow-wrap: anywhere; }
 .star-reference p { margin-top: 6px; }
 .star-reference .button { margin-top: 10px; }

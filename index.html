@@ -87,12 +87,17 @@
     <button class="button outline" id="workshop-example" type="button">Try an example</button>
     <button class="button outline" type="reset">Clear workshop</button>
   </div>
+  <p class="note file-status" id="workshop-analysis-status" role="status"></p>
   <p class="note" id="workshop-privacy">The workshop reads your files on this device. It doesn’t send or save the documents.</p>
 </form>
 <div class="workshop-results" id="workshop-results" hidden>
   <h3 id="workshop-results-title" tabindex="-1">What to bring up in your interview</h3>
   <p class="workshop-results-note" id="workshop-results-note"></p>
   <div id="workshop-matches"></div>
+  <section id="workshop-question-section" aria-labelledby="workshop-question-title">
+    <h3 id="workshop-question-title">Interview questions for this role</h3>
+    <div id="workshop-questions"></div>
+  </section>
 </div>
 </div></section>
 <section class="section practice" id="practice"><div class="wrap">
@@ -103,6 +108,7 @@
 <form id="star-form">
 <aside class="star-reference" id="star-reference" hidden>
   <h3 tabindex="-1" id="star-reference-title">Résumé example to practice</h3>
+  <p id="star-reference-question"></p>
   <p id="star-reference-evidence"></p>
   <p id="star-reference-tip"></p>
   <button class="button outline" id="clear-star-reference" type="button">Remove example</button>

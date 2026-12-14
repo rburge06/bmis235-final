@@ -21,4 +21,6 @@ Open http://localhost:3000. Using a local HTTP server gives the site a stable or
 
 Drafts and checklist progress are saved on the current device per practice question. The site has no backend and sends no draft data. Answer examples are illustrative. The hero image was generated for this site.
 
-The Resume Workshop accepts pasted text, text-based PDF, DOCX, and plain text files. The comparison uses shared keywords and related skill phrases. It runs in the browser and keeps workshop documents and results in the current page only. PDF.js 6.5.438 and Mammoth 1.13.1 are loaded on demand from the bundled browser distributions in `assets/vendor`, with their license files alongside them.
+The Resume Workshop accepts pasted text, text-based PDF, DOCX, and plain text files. It extracts responsibilities and qualifications, compares their sentence embeddings with résumé examples, and prepares up to three examples and role-specific interview questions. It runs in the browser and keeps workshop documents and results in the current page only.
+
+PDF.js 6.5.438 and Mammoth 1.13.1 are loaded on demand from `assets/vendor`. Sentence comparison uses the quantized [all-MiniLM-L6-v2 model](https://huggingface.co/Xenova/all-MiniLM-L6-v2/tree/751bff37182d3f1213fa05d7196b954e230abad9) and Transformers.js 3.8.1 with ONNX Runtime Web. The model and runtime are served from GitHub Pages and downloaded only when a comparison needs them. Licenses are stored with the browser distributions.
