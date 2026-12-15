@@ -141,10 +141,13 @@ form .button { margin-top: 16px; }
 .fit-questions li + li { margin-top: 9px; }
 .fit-questions li::marker { color: #4c6316; }
 footer { border-top: 1px solid #354457; background: var(--deep); }
+.site-credit { color: var(--muted); font-size: .9rem; }
+@media (max-width: 1100px) {
+  .navigation { flex-wrap: wrap; gap: 12px; padding-block: 12px; }
+  .navigation nav { order: 3; width: 100%; }
+}
 @media (max-width: 850px) {
   .wrap { width: calc(100% - 48px); }
-  .navigation { flex-wrap: wrap; gap: 12px; padding-block: 12px; }
-  nav { order: 3; width: 100%; }
   .hero-grid { gap: 24px; }
   .hero-visual img { min-height: 290px; }
   .rounds article { padding: 17px; }

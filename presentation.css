@@ -1,0 +1,163 @@
+.presentation {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 88% 14%, #283e43, transparent 55%), var(--navy);
+}
+
+.deck-header {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.deck-header p {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.deck {
+  padding-block: clamp(34px, 6vw, 88px);
+}
+
+.deck-slide {
+  max-width: 1110px;
+  margin-inline: auto;
+}
+
+.deck-slide:not([hidden]) + .deck-slide {
+  margin-top: 56px;
+}
+
+.slide-heading {
+  border-bottom: 1px solid #566676;
+  padding-bottom: 22px;
+  margin-bottom: 28px;
+}
+
+.slide-heading h1, .slide-heading h2 {
+  margin: 0 0 10px;
+  font-size: clamp(3rem, 7.5vw, 6.5rem);
+  line-height: 1;
+}
+
+.slide-heading p {
+  color: var(--lime);
+  font-size: clamp(1rem, 2vw, 1.45rem);
+  font-weight: 700;
+}
+
+.deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 84px);
+  align-items: start;
+}
+
+.problem-statement, .takeaway-grid {
+  margin: 0;
+}
+
+.problem-statement > div + div {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #425065;
+}
+
+.deck dt {
+  font: 700 clamp(1.15rem, 2.1vw, 1.5rem)/1.22 var(--heading);
+}
+
+.deck dd {
+  margin: 7px 0 0;
+  color: #e1e7ee;
+  font-size: clamp(1rem, 1.75vw, 1.24rem);
+  line-height: 1.4;
+}
+
+.deck-cards {
+  display: grid;
+  gap: 13px;
+}
+
+.deck-card {
+  display: grid;
+  gap: 6px;
+  padding: clamp(16px, 2.8vw, 28px);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  text-decoration: none;
+}
+
+.deck-card strong {
+  font: 700 clamp(1.55rem, 3.2vw, 2.35rem)/1.08 var(--heading);
+  letter-spacing: -.045em;
+}
+
+.deck-card span {
+  max-width: 33ch;
+  font-size: clamp(1rem, 1.55vw, 1.14rem);
+  line-height: 1.4;
+}
+
+.deck-card .card-action {
+  margin-top: 6px;
+  font-size: .94rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.solution-card {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.solution-card:hover {
+  background: #efffae;
+}
+
+.takeaways-card, .takeaway-grid > div {
+  background: #202e3f;
+  border: 1px solid #4a5b70;
+}
+
+.takeaways-card:hover {
+  border-color: var(--lime);
+  background: #28394e;
+}
+
+.takeaways-card .card-action {
+  color: var(--lime);
+}
+
+.takeaway-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.takeaway-grid > div {
+  padding: clamp(16px, 2.8vw, 28px);
+  border-radius: 14px;
+}
+
+.takeaway-grid dt {
+  color: var(--lime);
+}
+
+.deck-back {
+  margin-top: 22px;
+}
+
+@media (max-width: 700px) {
+  .deck-grid, .takeaway-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deck-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 12px;
+  }
+}
