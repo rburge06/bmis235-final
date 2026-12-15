@@ -113,7 +113,9 @@
   <p id="star-reference-tip"></p>
   <button class="button outline" id="clear-star-reference" type="button">Remove example</button>
 </aside>
-<label for="prompt">Practice question</label><select id="prompt"></select>
+<label for="prompt">Practice question</label><select id="prompt" aria-describedby="practice-question-guidance"></select>
+<p class="selected-question" id="selected-question"></p>
+<p class="note practice-guidance" id="practice-question-guidance" hidden></p>
 <label for="situation"><span>S</span> Situation</label><textarea id="situation" rows="2" placeholder="What was happening? Include just enough context." required></textarea>
 <label for="task"><span>T</span> Task</label><textarea id="task" rows="2" placeholder="What were you personally responsible for?" required></textarea>
 <label for="action"><span>A</span> Action</label><textarea id="action" rows="3" placeholder="What did you decide or do? Why that approach?" required></textarea>

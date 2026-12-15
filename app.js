@@ -37,7 +37,41 @@ const questions = [
     follow: "What would you want to take ownership of during the internship?", behavioral: false }
 ];
 
+const practiceQuestions = [
+  {
+    id: "intro", prompt: "Tell me about yourself.",
+    guidance: "Open with what you study or do now. Use STAR to prepare one relevant example, then close by connecting it to the internship."
+  },
+  {
+    id: "project-challenge",
+    prompt: "Walk me through a project you’ve worked on. What was the biggest challenge you faced? How did you handle it?"
+  },
+  { id: "learn-from-failure", prompt: "Tell me about a time you learned from failure." },
+  { id: "unfamiliar-problem", prompt: "How do you approach a problem you don’t understand?" },
+  { id: "didnt-work", prompt: "Describe a time something didn’t work." },
+  { id: "team-disagreement", prompt: "Tell me about a time you worked on a team. How do you handle disagreements?" },
+  {
+    id: "different-personality",
+    prompt: "Talk about a time when you had to work closely with someone whose personality was very different from yours."
+  },
+  {
+    id: "overwhelming-responsibilities",
+    prompt: "Sometimes it’s just not possible to get everything on your to-do list done. Tell me about a time your responsibilities got a little overwhelming. What did you do?"
+  },
+  { id: "under-pressure", prompt: "Tell me about a time you were under a lot of pressure. How did you get through it?" },
+  { id: "persuade", prompt: "Give me an example of a time when you persuaded someone to see your point of view." },
+  { id: "proudest-accomplishment", prompt: "Tell me about your proudest professional accomplishment." },
+  {
+    id: "weaknesses", prompt: "What are your weaknesses?",
+    guidance: "Name one area you’re working to improve. Use STAR to show when you noticed it, what you changed, and how you know you’re making progress."
+  },
+  { id: "underqualified", prompt: "Tell me about a time when you felt underqualified. What did you do to find success?" }
+];
+const questionsById = new Map([...questions, ...practiceQuestions].map(question => [question.id, question]));
+
 const select = document.querySelector("#prompt");
+const selectedQuestion = document.querySelector("#selected-question");
+const questionGuidance = document.querySelector("#practice-question-guidance");
 const form = document.querySelector("#star-form");
 const fields = [...form.querySelectorAll("textarea")];
 const checkboxes = [...document.querySelectorAll(".checklist input")];
@@ -58,6 +92,10 @@ function updateProgress() {
 }
 
 function loadDraft() {
+  const question = questionsById.get(select.value);
+  selectedQuestion.textContent = question.prompt;
+  questionGuidance.textContent = question.guidance ?? "";
+  questionGuidance.hidden = !question.guidance;
   const draft = drafts[select.value];
   fields.forEach(field => {
     field.value = draft?.fields?.[field.id] ?? "";
@@ -83,9 +121,22 @@ function saveDraft() {
   }
 }
 
+function selectQuestion(id) {
+  const question = questionsById.get(id);
+  if (!question) return;
+  select.querySelector("optgroup")?.remove();
+  if (!practiceQuestions.some(item => item.id === id)) {
+    const group = document.createElement("optgroup");
+    group.label = "From the Question Bank";
+    group.append(new Option(question.prompt, id));
+    select.append(group);
+  }
+  select.value = id;
+}
+
 function startQuestion(id) {
   saveDraft();
-  select.value = id;
+  selectQuestion(id);
   loadDraft();
   saveDraft();
 }
@@ -108,7 +159,7 @@ function renderQuestions() {
     disclosure.append(summary);
     appendTip(disclosure, "What to cover", question.tip);
     appendTip(disclosure, "Likely follow-up", question.follow);
-    if (question.behavioral !== false) {
+    if (question.behavioral !== false || practiceQuestions.some(item => item.id === question.id)) {
       const link = document.createElement("a");
       link.href = "#practice";
       link.className = "text-link";
@@ -124,14 +175,14 @@ function renderQuestions() {
   questionCount.textContent = `${visibleQuestions.length} questions shown`;
 }
 
-questions.filter(question => question.behavioral !== false).forEach(question => {
+practiceQuestions.forEach(question => {
   select.add(new Option(question.prompt, question.id));
 });
 
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   drafts = saved?.drafts ?? {};
-  if ([...select.options].some(option => option.value === saved?.active)) select.value = saved.active;
+  selectQuestion(saved?.active);
 } catch {
   document.querySelector("#save-note").textContent = "Saved drafts are unavailable in this browser.";
 }

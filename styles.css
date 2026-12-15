@@ -116,6 +116,8 @@ textarea, select { display: block; width: 100%; color: var(--ink); background: #
 textarea { resize: vertical; }
 select { appearance: none; padding-right: 39px; background-image: url("assets/chevron.svg"); background-repeat: no-repeat; background-position: right 12px center; }
 form .button { margin-top: 16px; }
+.selected-question { margin-top: 10px; font-weight: 700; overflow-wrap: anywhere; }
+.note.practice-guidance { margin-top: 5px; }
 .review { background: #eaf1df; }
 .review > p, .checklist { margin-top: 10px; }
 .checklist label { display: flex; gap: 10px; align-items: start; padding-block: 9px; border-bottom: 1px solid #cfd8c3; cursor: pointer; }
